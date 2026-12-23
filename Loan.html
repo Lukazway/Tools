@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>貸款試算</title>
+  <style>
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F5F5F7;
+      --bg-card: #FFFFFF;
+      --bg-secondary: #F2F2F7;
+      --bg-segmented: #E5E5EA;
+      --bg-segmented-knob: #FFFFFF;
+      --bg-chip: #F2F2F7;
+      --bg-chip-active: rgba(0, 113, 227, 0.12);
+      --bg-row-highlight: rgba(0, 113, 227, 0.09);
+      --bg-sticky: rgba(255, 255, 255, 0.92);
+
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --accent: #0071E3;
+      --accent-soft: rgba(0, 113, 227, 0.06);
+
+      --separator: #E5E5EA;
+      --border-subtle: rgba(0, 0, 0, 0.05);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --shadow-knob: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.08);
+      --thumb-bg: #FFFFFF;
+      --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.12);
+
+      --radius-card: 20px;
+      --radius-control: 10px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #000000;
+      --bg-card: #1C1C1E;
+      --bg-secondary: #2C2C2E;
+      --bg-segmented: #1C1C1E;
+      --bg-segmented-knob: #3A3A3C;
+      --bg-chip: #2C2C2E;
+      --bg-chip-active: rgba(10, 132, 255, 0.24);
+      --bg-row-highlight: rgba(10, 132, 255, 0.18);
+      --bg-sticky: rgba(28, 28, 30, 0.92);
+
+      --text-primary: #F5F5F7;
+      --text-secondary: #98989D;
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.12);
+
+      --separator: #38383A;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --shadow-knob: 0 2px 6px rgba(0, 0, 0, 0.4);
+      --thumb-bg: #F5F5F7;
+      --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Helvetica Neue", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.47059;
+      letter-spacing: -0.015em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 2.5rem 1.25rem 4rem;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .page-header {
+      padding: 0 0.2rem 0.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .theme-radio-group {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background-color: var(--bg-segmented);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-radio-option {
+      position: relative;
+      width: 34px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .theme-radio-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .theme-radio-option svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .theme-radio-option:has(input[type="radio"]:checked) {
+      background-color: var(--bg-segmented-knob);
+      color: var(--accent);
+      box-shadow: var(--shadow-knob);
+    }
+
+    .theme-radio-option:has(input[type="radio"]:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .theme-radio-option:active svg {
+      transform: scale(0.92);
+    }
+
+    .mode-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 12px;
+      background-color: var(--bg-segmented);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.90625rem;
+      font-weight: 500;
+      padding: 0.48rem 0.75rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--bg-segmented-knob);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-knob);
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .results-card {
+      padding: 1.5rem 1.5rem 1.4rem;
+    }
+
+    .primary-metric {
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .metric-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .primary-value {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+      line-height: 1.15;
+    }
+
+    .secondary-metric {
+      padding-top: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .secondary-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .stage-caption {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .input-list {
+      padding: 0 1.35rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--separator);
+      gap: 0.85rem;
+    }
+
+    .input-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-label {
+      font-size: 0.96875rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .row-control {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .clean-input {
+      width: 100%;
+      max-width: 185px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: inherit;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      padding: 0.3rem 0.45rem;
+      border-radius: 8px;
+      outline: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .clean-input.compact-num {
+      max-width: 78px;
+    }
+
+    .clean-input:hover,
+    .clean-input:focus {
+      background-color: var(--bg-secondary);
+    }
+
+    .clean-input:focus {
+      color: var(--accent);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .unit-text {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .derived-summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      margin: 0.15rem 0 0.95rem;
+      background-color: var(--bg-secondary);
+      border-radius: 14px;
+    }
+
+    .derived-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .derived-item:last-child {
+      text-align: right;
+    }
+
+    .derived-label {
+      font-size: 0.78125rem;
+      color: var(--text-secondary);
+    }
+
+    .derived-value {
+      font-size: 0.96875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .derived-value.is-accent {
+      color: var(--accent);
+    }
+
+    .derived-wrapper {
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      justify-content: flex-end;
+    }
+
+    .chip-btn {
+      border: none;
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.3rem 0.62rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .chip-btn.is-active {
+      background-color: var(--bg-chip-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .slider-block {
+      padding: 0.85rem 0 1.15rem;
+      border-bottom: 1px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .slider-block.no-border,
+    .slider-block:last-child {
+      border-bottom: none;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .paid-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background-color: var(--bg-secondary);
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--radius-control);
+    }
+
+    .paid-num-input {
+      width: 54px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: inherit;
+      font-size: 0.96875rem;
+      font-weight: 600;
+      color: var(--accent);
+      outline: none;
+    }
+
+    input[type="range"].apple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--separator);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].apple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 0.5px solid var(--border-subtle);
+      box-shadow: var(--thumb-shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].apple-slider::-webkit-slider-thumb:active {
+      transform: scale(1.08);
+    }
+
+    input[type="range"].apple-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 0.5px solid var(--border-subtle);
+      box-shadow: var(--thumb-shadow);
+      cursor: pointer;
+    }
+
+    .inline-notice {
+      display: none;
+      font-size: 0.8125rem;
+      color: #FF3B30;
+      padding: 0 0.35rem;
+    }
+
+    .inline-notice.show {
+      display: block;
+    }
+
+    details.disclosure-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    details.disclosure-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.05rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    details.disclosure-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.disclosure-card summary:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .chevron-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+
+    details.disclosure-card[open] .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .disclosure-body {
+      border-top: 1px solid var(--separator);
+      padding: 0.25rem 1.35rem 0.65rem;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--separator);
+      font-size: 0.9rem;
+      gap: 1rem;
+    }
+
+    .kv-row:last-child {
+      border-bottom: none;
+    }
+
+    .kv-key {
+      color: var(--text-secondary);
+    }
+
+    .kv-val {
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .kv-val.accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .schedule-toolbar {
+      border-top: 1px solid var(--separator);
+      padding: 0.65rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .precision-pill {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background-color: var(--bg-secondary);
+    }
+
+    .precision-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78125rem;
+      font-weight: 500;
+      padding: 0.26rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .precision-btn.is-active {
+      background-color: var(--bg-segmented-knob);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-knob);
+    }
+
+    .schedule-body {
+      border-top: 1px solid var(--separator);
+      max-height: 350px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.825rem;
+    }
+
+    table.clean-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-sticky);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-align: right;
+      padding: 0.65rem 0.65rem;
+      border-bottom: 1px solid var(--separator);
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    table.clean-table thead th:first-child {
+      text-align: left;
+      padding-left: 1.25rem;
+    }
+
+    table.clean-table thead th:last-child {
+      padding-right: 1.25rem;
+    }
+
+    table.clean-table tbody td {
+      padding: 0.62rem 0.65rem;
+      text-align: right;
+      border-bottom: 1px solid var(--separator);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    table.clean-table tbody td:first-child {
+      text-align: left;
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+    }
+
+    table.clean-table tbody td:last-child {
+      padding-right: 1.25rem;
+      font-weight: 500;
+    }
+
+    table.clean-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.clean-table tbody tr.is-current {
+      background-color: var(--bg-row-highlight);
+    }
+
+    table.clean-table tbody tr.is-current td {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 1.75rem 1rem 3rem;
+      }
+      .primary-value {
+        font-size: 2rem;
+      }
+      .secondary-value {
+        font-size: 1.35rem;
+      }
+      .input-row {
+        flex-wrap: wrap;
+      }
+      table.clean-table thead th,
+      table.clean-table tbody td {
+        padding: 0.55rem 0.4rem;
+        font-size: 0.775rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- 頁首：標題 + 純太陽/月亮圖示 Radio 切換器（無文字） -->
+    <header class="page-header">
+      <h1 class="page-title">貸款試算</h1>
+
+      <div class="theme-radio-group" role="radiogroup" aria-label="主題外觀切換">
+        <!-- 日間版 (Sun -> Light UI) -->
+        <label class="theme-radio-option" aria-label="日間模式">
+          <input type="radio" name="theme-mode" value="light" checked />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
+          </svg>
+        </label>
+
+        <!-- 夜間版 (Moon -> Dark UI) -->
+        <label class="theme-radio-option" aria-label="夜間模式">
+          <input type="radio" name="theme-mode" value="dark" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </label>
+      </div>
+    </header>
+
+    <!-- 雙分頁導覽：一般貸款 / 房屋貸款 -->
+    <nav class="mode-nav" aria-label="貸款類型切換">
+      <button type="button" class="nav-tab is-active" data-mode="general" aria-selected="true">一般貸款</button>
+      <button type="button" class="nav-tab" data-mode="mortgage" aria-selected="false">房屋貸款</button>
+    </nav>
+
+    <!-- 1. 核心結果區（僅呈現每月應付與剩餘本金） -->
+    <section class="card results-card" aria-label="核心試算結果">
+      <div class="primary-metric">
+        <div class="metric-label">每月應付</div>
+        <div class="primary-value num" id="monthlyPaymentText">NT$ 12,943</div>
+      </div>
+
+      <div class="secondary-metric">
+        <div>
+          <div class="metric-label">剩餘本金</div>
+          <div class="stage-caption num" id="paidStageText">已繳 12 / 84 期</div>
+        </div>
+        <div class="secondary-value num" id="remainingPrincipalText">NT$ 867,199</div>
+      </div>
+    </section>
+
+    <p id="noticeText" class="inline-notice" role="alert"></p>
+
+    <!-- 2A. 一般貸款表單（無房屋總價與自備款欄位） -->
+    <section class="card input-list" id="generalFormSection" aria-label="一般貸款條件輸入">
+      <!-- 貸款總金額 -->
+      <div class="input-row">
+        <label class="row-label" for="genPrincipalInput">貸款總金額</label>
+        <div class="row-control">
+          <input
+            type="text"
+            inputmode="numeric"
+            id="genPrincipalInput"
+            class="clean-input num"
+            value="1,000,000"
+            autocomplete="off"
+          />
+          <span class="unit-text">元</span>
+        </div>
+      </div>
+
+      <!-- 年利率 -->
+      <div class="input-row">
+        <label class="row-label" for="genRateInput">年利率</label>
+        <div class="row-control">
+          <input
+            type="number"
+            id="genRateInput"
+            class="clean-input compact-num num"
+            value="2.4"
+            min="0"
+            max="100"
+            step="0.01"
+          />
+          <span class="unit-text">%</span>
+        </div>
+      </div>
+
+      <!-- 分期數（月） -->
+      <div class="input-row">
+        <label class="row-label" for="genMonthsInput">分期數</label>
+        <div class="row-control">
+          <div class="chip-group" role="group" aria-label="分期數快捷選項">
+            <button type="button" class="chip-btn" data-gen-months="12">12期</button>
+            <button type="button" class="chip-btn" data-gen-months="36">36期</button>
+            <button type="button" class="chip-btn" data-gen-months="60">60期</button>
+            <button type="button" class="chip-btn is-active" data-gen-months="84">84期</button>
+          </div>
+          <input
+            type="number"
+            id="genMonthsInput"
+            class="clean-input compact-num num"
+            value="84"
+            min="1"
+            max="600"
+            step="1"
+          />
+          <span class="unit-text">期</span>
+        </div>
+      </div>
+
+      <!-- 已繳期數 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <label class="row-label" for="genPaidNumberInput">已繳期數</label>
+          <div class="paid-input-group">
+            <input
+              type="number"
+              id="genPaidNumberInput"
+              class="paid-num-input num"
+              value="12"
+              min="0"
+              max="84"
+              step="1"
+            />
+            <span class="unit-text num" id="genTotalMonthsSuffix">/ 84 期</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          id="genPaidRangeInput"
+          class="apple-slider"
+          min="0"
+          max="84"
+          step="1"
+          value="12"
+          aria-label="一般貸款已繳期數滑桿"
+        />
+      </div>
+    </section>
+
+    <!-- 2B. 房屋貸款表單（含房屋總價、貸款成數、自動帶出可貸金額與自備款） -->
+    <section class="card input-list" id="mortgageFormSection" aria-label="房屋貸款條件輸入" hidden>
+      <!-- 房屋總價 -->
+      <div class="input-row">
+        <label class="row-label" for="mortPriceInput">房屋總價</label>
+        <div class="row-control">
+          <input
+            type="text"
+            inputmode="numeric"
+            id="mortPriceInput"
+            class="clean-input num"
+            value="15,000,000"
+            autocomplete="off"
+          />
+          <span class="unit-text">元</span>
+        </div>
+      </div>
+
+      <!-- 貸款成數 (%) -->
+      <div class="input-row" style="border-bottom: none; padding-bottom: 0.25rem;">
+        <label class="row-label" for="mortLtvInput">貸款成數</label>
+        <div class="row-control">
+          <div class="chip-group" role="group" aria-label="貸款成數快捷選項">
+            <button type="button" class="chip-btn" data-ltv="70">70%</button>
+            <button type="button" class="chip-btn" data-ltv="75">75%</button>
+            <button type="button" class="chip-btn is-active" data-ltv="80">80%</button>
+            <button type="button" class="chip-btn" data-ltv="85">85%</button>
+          </div>
+          <input
+            type="number"
+            id="mortLtvInput"
+            class="clean-input compact-num num"
+            value="80"
+            min="10"
+            max="90"
+            step="0.5"
+          />
+          <span class="unit-text">%</span>
+        </div>
+      </div>
+
+      <!-- 成數滑桿 + 自動換算唯讀列（可貸金額 / 自備款） -->
+      <div class="derived-wrapper">
+        <div class="slider-block no-border" style="padding-top: 0.35rem; padding-bottom: 0.8rem;">
+          <input
+            type="range"
+            id="mortLtvRangeInput"
+            class="apple-slider"
+            min="10"
+            max="90"
+            step="0.5"
+            value="80"
+            aria-label="貸款成數滑桿"
+          />
+        </div>
+        <div class="derived-summary-row num" aria-live="polite">
+          <div class="derived-item">
+            <span class="derived-label">可貸金額（自動帶入本金）</span>
+            <span class="derived-value is-accent" id="mortDerivedLoanText">12,000,000 元</span>
+          </div>
+          <div class="derived-item">
+            <span class="derived-label">自備款</span>
+            <span class="derived-value" id="mortDerivedDownText">3,000,000 元</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 年利率 -->
+      <div class="input-row">
+        <label class="row-label" for="mortRateInput">年利率</label>
+        <div class="row-control">
+          <input
+            type="number"
+            id="mortRateInput"
+            class="clean-input compact-num num"
+            value="2.35"
+            min="0"
+            max="100"
+            step="0.01"
+          />
+          <span class="unit-text">%</span>
+        </div>
+      </div>
+
+      <!-- 貸款年限 -->
+      <div class="input-row">
+        <label class="row-label" for="mortYearsInput">貸款年限</label>
+        <div class="row-control">
+          <div class="chip-group" role="group" aria-label="貸款年限快捷選項">
+            <button type="button" class="chip-btn" data-years="20">20年</button>
+            <button type="button" class="chip-btn is-active" data-years="30">30年</button>
+            <button type="button" class="chip-btn" data-years="40">40年</button>
+          </div>
+          <input
+            type="number"
+            id="mortYearsInput"
+            class="clean-input compact-num num"
+            value="30"
+            min="1"
+            max="50"
+            step="1"
+          />
+          <span class="unit-text num" id="mortMonthsHintText">年（共 360 期）</span>
+        </div>
+      </div>
+
+      <!-- 已繳期數 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <label class="row-label" for="mortPaidNumberInput">已繳期數</label>
+          <div class="paid-input-group">
+            <input
+              type="number"
+              id="mortPaidNumberInput"
+              class="paid-num-input num"
+              value="36"
+              min="0"
+              max="360"
+              step="1"
+            />
+            <span class="unit-text num" id="mortTotalMonthsSuffix">/ 360 期</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          id="mortPaidRangeInput"
+          class="apple-slider"
+          min="0"
+          max="360"
+          step="1"
+          value="36"
+          aria-label="房屋貸款已繳期數滑桿"
+        />
+      </div>
+    </section>
+
+    <!-- 3A. 漸進式展開項 1：還款摘要與利息差異 -->
+    <details class="disclosure-card" id="summaryDetails">
+      <summary>
+        <span>還款摘要與利息差異</span>
+        <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </summary>
+      <div class="disclosure-body num">
+        <div class="kv-row" id="summaryDownRow" hidden>
+          <span class="kv-key">自備款</span>
+          <span class="kv-val" id="summaryDownVal">NT$ 3,000,000</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">貸款本金</span>
+          <span class="kv-val" id="summaryLoanVal">NT$ 1,000,000</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">全期總利息</span>
+          <span class="kv-val" id="totalInterestVal">NT$ 87,212</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">剩餘未繳本息總額（每月應付 × 剩餘期數）</span>
+          <span class="kv-val" id="remUnpaidTotalVal">NT$ 931,896</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">真實剩餘本金</span>
+          <span class="kv-val" id="summaryRemPrincipalVal">NT$ 867,199</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">提前清償可省未來利息</span>
+          <span class="kv-val accent" id="savedInterestVal">NT$ 64,697</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3B. 漸進式展開項 2：每期攤還明細 -->
+    <details class="disclosure-card" id="scheduleDetails">
+      <summary>
+        <span>每期攤還明細</span>
+        <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </summary>
+      <div class="schedule-toolbar">
+        <span class="num" id="scheduleInfoText">共 84 期</span>
+        <div class="precision-pill" role="group" aria-label="金額精度切換">
+          <button type="button" class="precision-btn is-active" data-precision="rounded">整數四捨五入（尾期微調）</button>
+          <button type="button" class="precision-btn" data-precision="exact">精確小數</button>
+        </div>
+      </div>
+      <div class="schedule-body" id="scheduleScrollBox">
+        <table class="clean-table num">
+          <thead>
+            <tr>
+              <th>期數</th>
+              <th>月付額</th>
+              <th>本金</th>
+              <th>利息</th>
+              <th>剩餘本金</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_STORAGE_KEY = 'apple_loan_theme_v2';
+
+      const els = {
+        themeRadios: document.querySelectorAll('input[name="theme-mode"]'),
+        navTabs: document.querySelectorAll('.nav-tab[data-mode]'),
+
+        generalSection: document.getElementById('generalFormSection'),
+        mortgageSection: document.getElementById('mortgageFormSection'),
+        noticeText: document.getElementById('noticeText'),
+
+        // 核心輸出
+        monthlyPaymentText: document.getElementById('monthlyPaymentText'),
+        paidStageText: document.getElementById('paidStageText'),
+        remainingPrincipalText: document.getElementById('remainingPrincipalText'),
+
+        // 一般貸款欄位
+        genPrincipalInput: document.getElementById('genPrincipalInput'),
+        genRateInput: document.getElementById('genRateInput'),
+        genMonthsInput: document.getElementById('genMonthsInput'),
+        genPaidNumberInput: document.getElementById('genPaidNumberInput'),
+        genPaidRangeInput: document.getElementById('genPaidRangeInput'),
+        genTotalMonthsSuffix: document.getElementById('genTotalMonthsSuffix'),
+
+        // 房屋貸款欄位
+        mortPriceInput: document.getElementById('mortPriceInput'),
+        mortLtvInput: document.getElementById('mortLtvInput'),
+        mortLtvRangeInput: document.getElementById('mortLtvRangeInput'),
+        mortDerivedLoanText: document.getElementById('mortDerivedLoanText'),
+        mortDerivedDownText: document.getElementById('mortDerivedDownText'),
+        mortRateInput: document.getElementById('mortRateInput'),
+        mortYearsInput: document.getElementById('mortYearsInput'),
+        mortMonthsHintText: document.getElementById('mortMonthsHintText'),
+        mortPaidNumberInput: document.getElementById('mortPaidNumberInput'),
+        mortPaidRangeInput: document.getElementById('mortPaidRangeInput'),
+        mortTotalMonthsSuffix: document.getElementById('mortTotalMonthsSuffix'),
+
+        // 摘要展開區
+        summaryDownRow: document.getElementById('summaryDownRow'),
+        summaryDownVal: document.getElementById('summaryDownVal'),
+        summaryLoanVal: document.getElementById('summaryLoanVal'),
+        totalInterestVal: document.getElementById('totalInterestVal'),
+        remUnpaidTotalVal: document.getElementById('remUnpaidTotalVal'),
+        summaryRemPrincipalVal: document.getElementById('summaryRemPrincipalVal'),
+        savedInterestVal: document.getElementById('savedInterestVal'),
+
+        // 明細展開區
+        scheduleDetails: document.getElementById('scheduleDetails'),
+        scheduleInfoText: document.getElementById('scheduleInfoText'),
+        precisionBtns: document.querySelectorAll('.precision-btn[data-precision]'),
+        scheduleScrollBox: document.getElementById('scheduleScrollBox'),
+        scheduleBody: document.getElementById('scheduleBody')
+      };
+
+      let activeMode = 'general';    // 'general' | 'mortgage'
+      let precisionMode = 'rounded'; // 'rounded' | 'exact'
+      let currentPaidMonths = 12;
+      let latestSchedule = [];
+      let latestPrincipal = 1000000;
+
+      function getSystemTheme() {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+      }
+
+      function applyTheme(theme) {
+        const target = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', target);
+        els.themeRadios.forEach((radio) => {
+          radio.checked = radio.value === target;
+        });
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (_) {
+          saved = null;
+        }
+        const initialTheme = (saved === 'light' || saved === 'dark') ? saved : getSystemTheme();
+        applyTheme(initialTheme);
+
+        els.themeRadios.forEach((radio) => {
+          radio.addEventListener('change', (e) => {
+            if (e.target.checked) {
+              const chosen = e.target.value === 'dark' ? 'dark' : 'light';
+              applyTheme(chosen);
+              try {
+                localStorage.setItem(THEME_STORAGE_KEY, chosen);
+              } catch (_) {
+
+              }
+            }
+          });
+        });
+      }
+
+      function roundDecimal(value, decimals = 0) {
+        const factor = Math.pow(10, decimals);
+        return Math.round((Number(value) + Number.EPSILON) * factor) / factor;
+      }
+
+      function formatCurrency(amount, decimals = 0) {
+        const val = decimals > 0 ? roundDecimal(amount, decimals) : roundDecimal(amount, 0);
+        return 'NT$ ' + val.toLocaleString('zh-TW', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatPlainYuan(amount) {
+        return roundDecimal(amount, 0).toLocaleString('zh-TW') + ' 元';
+      }
+
+      function parseDigits(str) {
+        if (typeof str !== 'string') return Number(str);
+        const cleaned = str.replace(/,/g, '').trim();
+        return cleaned === '' ? NaN : Number(cleaned);
+      }
+
+      function updateSliderFill(slider, value, min, max) {
+        const span = max - min;
+        const pct = span > 0 ? Math.max(0, Math.min(100, ((value - min) / span) * 100)) : 0;
+        slider.style.background =
+          `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--separator) ${pct}%, var(--separator) 100%)`;
+      }
+
+      function computeAmortization(principal, annualRatePct, totalMonths, isRoundedMode) {
+        const monthlyRate = (annualRatePct / 100) / 12;
+
+        let exactPayment = 0;
+        if (principal > 0) {
+          if (monthlyRate === 0) {
+            exactPayment = principal / totalMonths;
+          } else {
+            const factor = Math.pow(1 + monthlyRate, totalMonths);
+            exactPayment = principal * (monthlyRate * factor) / (factor - 1);
+          }
+        }
+
+        const displayMonthlyPayment = isRoundedMode ? roundDecimal(exactPayment, 0) : exactPayment;
+        const rows = [];
+        let balance = isRoundedMode ? roundDecimal(principal, 0) : principal;
+        let totalInterest = 0;
+        let totalPayment = 0;
+
+        for (let k = 1; k <= totalMonths; k++) {
+          const isLast = k === totalMonths;
+          let interest;
+          let principalPart;
+          let payment;
+
+          if (isRoundedMode) {
+            interest = roundDecimal(balance * monthlyRate, 0);
+            if (isLast) {
+              principalPart = balance;
+              payment = principalPart + interest;
+            } else {
+              payment = displayMonthlyPayment;
+              principalPart = payment - interest;
+              if (principalPart > balance) {
+                principalPart = balance;
+                payment = principalPart + interest;
+              }
+            }
+            balance = Math.max(0, roundDecimal(balance - principalPart, 0));
+          } else {
+            interest = balance * monthlyRate;
+            if (isLast) {
+              principalPart = balance;
+              payment = principalPart + interest;
+              balance = 0;
+            } else {
+              payment = exactPayment;
+              principalPart = payment - interest;
+              balance = Math.max(0, balance - principalPart);
+            }
+          }
+
+          totalInterest += interest;
+          totalPayment += payment;
+
+          rows.push({
+            period: k,
+            payment,
+            principalPart,
+            interest,
+            endingBalance: balance,
+            cumulativePayment: totalPayment
+          });
+        }
+
+        return {
+          monthlyPayment: displayMonthlyPayment,
+          rows,
+          totalInterest,
+          totalPayment
+        };
+      }
+
+      function syncChipActive(selector, attr, targetValue) {
+        document.querySelectorAll(selector).forEach((btn) => {
+          btn.classList.toggle('is-active', Number(btn.getAttribute(attr)) === Number(targetValue));
+        });
+      }
+
+      function scrollScheduleToCurrent() {
+        const activeRow = els.scheduleBody.querySelector('tr.is-current');
+        if (activeRow) {
+          const box = els.scheduleScrollBox;
+          box.scrollTop = Math.max(0, activeRow.offsetTop - box.clientHeight / 2 + 20);
+        }
+      }
+
+      function renderScheduleRows() {
+        const decimals = precisionMode === 'exact' ? 2 : 0;
+        const frag = document.createDocumentFragment();
+
+        if (currentPaidMonths === 0) {
+          const tr0 = document.createElement('tr');
+          tr0.className = 'is-current';
+          tr0.innerHTML = `
+            <td>0 期</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>${formatCurrency(latestPrincipal, decimals)}</td>
+          `;
+          frag.appendChild(tr0);
+        }
+
+        for (let i = 0; i < latestSchedule.length; i++) {
+          const r = latestSchedule[i];
+          const tr = document.createElement('tr');
+          if (r.period === currentPaidMonths) {
+            tr.className = 'is-current';
+          }
+          tr.innerHTML = `
+            <td>${r.period} 期</td>
+            <td>${formatCurrency(r.payment, decimals)}</td>
+            <td>${formatCurrency(r.principalPart, decimals)}</td>
+            <td>${formatCurrency(r.interest, decimals)}</td>
+            <td>${formatCurrency(r.endingBalance, decimals)}</td>
+          `;
+          frag.appendChild(tr);
+        }
+
+        els.scheduleBody.innerHTML = '';
+        els.scheduleBody.appendChild(frag);
+      }
+
+      function showError(msg) {
+        els.noticeText.textContent = msg;
+        els.noticeText.classList.add('show');
+      }
+
+      function clearError() {
+        els.noticeText.classList.remove('show');
+      }
+
+      function updateAll() {
+        const isRounded = precisionMode === 'rounded';
+        const decimals = isRounded ? 0 : 2;
+
+        let loanPrincipal = 0;
+        let downPayment = 0;
+        let annualRate = 0;
+        let totalMonths = 0;
+        let paid = 0;
+
+        if (activeMode === 'general') {
+          const rawPrincipal = parseDigits(els.genPrincipalInput.value);
+          annualRate = Number(els.genRateInput.value);
+          totalMonths = parseInt(els.genMonthsInput.value, 10);
+
+          if (Number.isNaN(rawPrincipal) || rawPrincipal < 0 || rawPrincipal > 10000000000) {
+            showError('請輸入有效的貸款總金額（0 ～ 100 億元）。');
+            return;
+          }
+          if (Number.isNaN(annualRate) || annualRate < 0 || annualRate > 100) {
+            showError('年利率請輸入 0% ～ 100%。');
+            return;
+          }
+          if (Number.isNaN(totalMonths) || totalMonths < 1 || totalMonths > 600) {
+            showError('分期數請輸入 1 ～ 600 期。');
+            return;
+          }
+
+          loanPrincipal = rawPrincipal;
+          syncChipActive('.chip-btn[data-gen-months]', 'data-gen-months', totalMonths);
+
+          els.genPaidRangeInput.max = String(totalMonths);
+          els.genPaidNumberInput.max = String(totalMonths);
+          els.genTotalMonthsSuffix.textContent = `/ ${totalMonths} 期`;
+
+          paid = parseInt(els.genPaidNumberInput.value, 10);
+          if (Number.isNaN(paid) || paid < 0) paid = 0;
+          if (paid > totalMonths) paid = totalMonths;
+
+          els.genPaidNumberInput.value = String(paid);
+          els.genPaidRangeInput.value = String(paid);
+          updateSliderFill(els.genPaidRangeInput, paid, 0, totalMonths);
+          els.summaryDownRow.hidden = true;
+        } else {
+          const propertyPrice = parseDigits(els.mortPriceInput.value);
+          const ltv = Number(els.mortLtvInput.value);
+          annualRate = Number(els.mortRateInput.value);
+          const years = parseInt(els.mortYearsInput.value, 10);
+
+          if (Number.isNaN(propertyPrice) || propertyPrice < 0 || propertyPrice > 10000000000) {
+            showError('請輸入有效的房屋總價（0 ～ 100 億元）。');
+            return;
+          }
+          if (Number.isNaN(ltv) || ltv < 10 || ltv > 90) {
+            showError('貸款成數請輸入 10% ～ 90%。');
+            return;
+          }
+          if (Number.isNaN(annualRate) || annualRate < 0 || annualRate > 100) {
+            showError('年利率請輸入 0% ～ 100%。');
+            return;
+          }
+          if (Number.isNaN(years) || years < 1 || years > 50) {
+            showError('貸款年限請輸入 1 ～ 50 年。');
+            return;
+          }
+
+          loanPrincipal = roundDecimal(propertyPrice * (ltv / 100), 0);
+          downPayment = Math.max(0, roundDecimal(propertyPrice - loanPrincipal, 0));
+          totalMonths = years * 12;
+
+          els.mortDerivedLoanText.textContent = formatPlainYuan(loanPrincipal);
+          els.mortDerivedDownText.textContent = formatPlainYuan(downPayment);
+
+          els.mortLtvRangeInput.value = String(ltv);
+          updateSliderFill(els.mortLtvRangeInput, ltv, 10, 90);
+          syncChipActive('.chip-btn[data-ltv]', 'data-ltv', ltv);
+          syncChipActive('.chip-btn[data-years]', 'data-years', years);
+
+          els.mortMonthsHintText.textContent = `年（共 ${totalMonths} 期）`;
+          els.mortPaidRangeInput.max = String(totalMonths);
+          els.mortPaidNumberInput.max = String(totalMonths);
+          els.mortTotalMonthsSuffix.textContent = `/ ${totalMonths} 期`;
+
+          paid = parseInt(els.mortPaidNumberInput.value, 10);
+          if (Number.isNaN(paid) || paid < 0) paid = 0;
+          if (paid > totalMonths) paid = totalMonths;
+
+          els.mortPaidNumberInput.value = String(paid);
+          els.mortPaidRangeInput.value = String(paid);
+          updateSliderFill(els.mortPaidRangeInput, paid, 0, totalMonths);
+
+          els.summaryDownRow.hidden = false;
+          els.summaryDownVal.textContent = formatCurrency(downPayment, 0);
+        }
+
+        clearError();
+
+        currentPaidMonths = paid;
+        latestPrincipal = loanPrincipal;
+
+        const data = computeAmortization(loanPrincipal, annualRate, totalMonths, isRounded);
+        latestSchedule = data.rows;
+
+        const remainingPrincipal = paid === 0
+          ? loanPrincipal
+          : data.rows[paid - 1].endingBalance;
+
+        const paidSoFarTotal = paid === 0
+          ? 0
+          : data.rows[paid - 1].cumulativePayment;
+
+        const remainingUnpaidTotal = Math.max(0, data.totalPayment - paidSoFarTotal);
+        const savedFutureInterest = Math.max(0, remainingUnpaidTotal - remainingPrincipal);
+
+        els.monthlyPaymentText.textContent = formatCurrency(data.monthlyPayment, decimals);
+        els.remainingPrincipalText.textContent = formatCurrency(remainingPrincipal, decimals);
+        els.paidStageText.textContent = `已繳 ${paid} / ${totalMonths} 期`;
+
+        els.summaryLoanVal.textContent = formatCurrency(loanPrincipal, 0);
+        els.totalInterestVal.textContent = formatCurrency(data.totalInterest, decimals);
+        els.remUnpaidTotalVal.textContent = formatCurrency(remainingUnpaidTotal, decimals);
+        els.summaryRemPrincipalVal.textContent = formatCurrency(remainingPrincipal, decimals);
+        els.savedInterestVal.textContent = formatCurrency(savedFutureInterest, decimals);
+
+        els.scheduleInfoText.textContent = `共 ${totalMonths} 期`;
+        if (els.scheduleDetails.open) {
+          renderScheduleRows();
+        }
+      }
+
+      els.navTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextMode = tab.getAttribute('data-mode');
+          if (nextMode === activeMode) return;
+          activeMode = nextMode;
+
+          els.navTabs.forEach((t) => {
+            const active = t.getAttribute('data-mode') === activeMode;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+
+          els.generalSection.hidden = activeMode !== 'general';
+          els.mortgageSection.hidden = activeMode !== 'mortgage';
+
+          updateAll();
+          if (els.scheduleDetails.open) {
+            scrollScheduleToCurrent();
+          }
+        });
+      });
+
+      function bindCurrencyInput(inputEl) {
+        inputEl.addEventListener('input', updateAll);
+        inputEl.addEventListener('focus', () => {
+          const val = parseDigits(inputEl.value);
+          if (!Number.isNaN(val)) inputEl.value = String(val);
+        });
+        inputEl.addEventListener('blur', () => {
+          const val = parseDigits(inputEl.value);
+          if (!Number.isNaN(val) && val >= 0) {
+            inputEl.value = roundDecimal(val, 0).toLocaleString('zh-TW');
+          }
+        });
+      }
+
+      bindCurrencyInput(els.genPrincipalInput);
+      bindCurrencyInput(els.mortPriceInput);
+
+      els.genRateInput.addEventListener('input', updateAll);
+      els.genMonthsInput.addEventListener('input', updateAll);
+
+      document.querySelectorAll('.chip-btn[data-gen-months]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.genMonthsInput.value = btn.getAttribute('data-gen-months');
+          updateAll();
+        });
+      });
+
+      els.genPaidRangeInput.addEventListener('input', () => {
+        els.genPaidNumberInput.value = els.genPaidRangeInput.value;
+        updateAll();
+      });
+
+      els.genPaidNumberInput.addEventListener('input', () => {
+        const maxM = parseInt(els.genMonthsInput.value, 10) || 84;
+        let v = parseInt(els.genPaidNumberInput.value, 10);
+        if (!Number.isNaN(v)) {
+          v = Math.max(0, Math.min(maxM, v));
+          els.genPaidRangeInput.value = String(v);
+          updateAll();
+        }
+      });
+
+      els.mortLtvInput.addEventListener('input', updateAll);
+      els.mortLtvRangeInput.addEventListener('input', () => {
+        els.mortLtvInput.value = els.mortLtvRangeInput.value;
+        updateAll();
+      });
+
+      document.querySelectorAll('.chip-btn[data-ltv]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.mortLtvInput.value = btn.getAttribute('data-ltv');
+          updateAll();
+        });
+      });
+
+      els.mortRateInput.addEventListener('input', updateAll);
+      els.mortYearsInput.addEventListener('input', updateAll);
+
+      document.querySelectorAll('.chip-btn[data-years]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.mortYearsInput.value = btn.getAttribute('data-years');
+          updateAll();
+        });
+      });
+
+      els.mortPaidRangeInput.addEventListener('input', () => {
+        els.mortPaidNumberInput.value = els.mortPaidRangeInput.value;
+        updateAll();
+      });
+
+      els.mortPaidNumberInput.addEventListener('input', () => {
+        const maxM = (parseInt(els.mortYearsInput.value, 10) || 30) * 12;
+        let v = parseInt(els.mortPaidNumberInput.value, 10);
+        if (!Number.isNaN(v)) {
+          v = Math.max(0, Math.min(maxM, v));
+          els.mortPaidRangeInput.value = String(v);
+          updateAll();
+        }
+      });
+
+      els.precisionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          precisionMode = btn.getAttribute('data-precision');
+          els.precisionBtns.forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+          });
+          updateAll();
+        });
+      });
+
+      els.scheduleDetails.addEventListener('toggle', () => {
+        if (els.scheduleDetails.open) {
+          renderScheduleRows();
+          scrollScheduleToCurrent();
+        }
+      });
+
+      initTheme();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
